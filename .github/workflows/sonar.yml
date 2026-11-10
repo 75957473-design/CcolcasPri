@@ -33,11 +33,11 @@ jobs:
       DB_PASSWORD: ""
       SESSION_DRIVER: array
       CACHE_STORE: array
-      APP_KEY: ${{ secrets.APP_KEY || 'base64:viiW2GUTd3Oei/nvLEk1l6k1zZ2nd3K4y5Tnb3i0Hng=' }}
+      APP_KEY: "base64:viiW2GUTd3Oei/nvLEk1l6k1zZ2nd3K4y5Tnb3i0Hng="
 
     steps:
       - name: Checkout código
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
