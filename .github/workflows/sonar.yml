@@ -16,13 +16,16 @@ jobs:
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: yes
           MYSQL_DATABASE: colcasprimero
+          MYSQL_ROOT_PASSWORD: ""
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping"
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=3
+          --health-retries=10
+        # MySQL 8.0 usa caching_sha2_password por defecto; PHP mysqlnd necesita mysql_native_password
+        command: --default-authentication-plugin=mysql_native_password
 
     env:
       DB_CONNECTION: mysql
@@ -33,7 +36,6 @@ jobs:
       DB_PASSWORD: ""
       SESSION_DRIVER: array
       CACHE_STORE: array
-      APP_KEY: "base64:viiW2GUTd3Oei/nvLEk1l6k1zZ2nd3K4y5Tnb3i0Hng="
 
     steps:
       - name: Checkout código
@@ -50,6 +52,36 @@ jobs:
 
       - name: Instalar Dependencias de Laravel
         run: composer install --prefer-dist --no-progress
+
+      - name: Crear .env y generar APP_KEY
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan config:clear
+          echo "APP_KEY generada:" && grep APP_KEY .env
+
+      - name: Esperar a que MySQL esté listo
+        run: |
+          for i in {1..30}; do
+            mysqladmin ping -h 127.0.0.1 -u root --password="" --silent && break
+            echo "Esperando MySQL... ($i/30)"
+            sleep 2
+          done
+
+      - name: Configurar MySQL para tests (auth plugin)
+        run: |
+          mysql -h 127.0.0.1 -u root --password="" -e "ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY ''; FLUSH PRIVILEGES;"
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias de Node.js y compilar assets (Vite)
+        run: |
+          npm ci
+          npm run build
 
       - name: Ejecutar Migraciones y Seeder
         run: php artisan migrate:fresh --seed --force
