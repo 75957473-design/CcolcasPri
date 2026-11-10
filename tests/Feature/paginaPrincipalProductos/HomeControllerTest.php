@@ -20,6 +20,14 @@ class HomeControllerTest extends TestCase
      * Given: Entorno con migraciones ejecutadas
      */
     use RefreshDatabase;
+    
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Deshabilita el manejo de excepciones para ver el error exacto en los logs
+        $this->withoutExceptionHandling();
+        // NO llamar a $this->seed() - los tests crean sus propios datos con RefreshDatabase
+    }
     public function test_pagina_principal_responde_http_200_y_asigna_productos_a_vista(): void
     {
         // Datos de prueba
