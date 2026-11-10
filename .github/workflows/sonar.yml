@@ -72,6 +72,17 @@ jobs:
         run: |
           mysql -h 127.0.0.1 -u root --password="" -e "ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY ''; FLUSH PRIVILEGES;"
 
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias de Node.js y compilar assets (Vite)
+        run: |
+          npm ci
+          npm run build
+
       - name: Ejecutar Migraciones y Seeder
         run: php artisan migrate:fresh --seed --force
 
