@@ -9,6 +9,7 @@
 namespace Tests\Feature\paginaPrincipalProductos;
 
 use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class HomeControllerTest extends TestCase
@@ -17,9 +18,8 @@ class HomeControllerTest extends TestCase
      * Caso de prueba CP-0004: Verificar que la página principal responde HTTP 200 y asigna productos
      * Tipo: Integración - HomeController@index ↔ DB
      * Given: Entorno con migraciones ejecutadas
-     * When: Petición GET / en routes/web.php
-     * Then: Responde HTTP 200 OK y asigna la variable $productos a la vista Blade 'home'
      */
+    use RefreshDatabase;
     public function test_pagina_principal_responde_http_200_y_asigna_productos_a_vista(): void
     {
         // Datos de prueba
