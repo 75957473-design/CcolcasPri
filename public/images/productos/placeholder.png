@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f5f0f1;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ede3e5;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="boxGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#800020;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#5c0016;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ffd700;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e6c200;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bgGrad)"/>
+  <g transform="translate(200, 200)">
+    <!-- Caja de producto estilizada -->
+    <path d="M-80,-60 L80,-60 L100,-20 L100,60 L-100,60 L-100,-20 Z" fill="url(#boxGrad)" opacity="0.15" stroke="url(#boxGrad)" stroke-width="2" stroke-opacity="0.5"/>
+    <path d="M-80,-60 L-100,-20" stroke="url(#boxGrad)" stroke-width="2" stroke-opacity="0.3"/>
+    <path d="M80,-60 L100,-20" stroke="url(#boxGrad)" stroke-width="2" stroke-opacity="0.3"/>
+    <!-- Tapa de la caja -->
+    <path d="M-100,-20 L100,-20 L80,-60 L-80,-60 Z" fill="url(#boxGrad)" opacity="0.25"/>
+    <!-- Logo CC -->
+    <circle cx="0" cy="10" r="35" fill="url(#boxGrad)" opacity="0.2"/>
+    <text x="0" y="20" text-anchor="middle" fill="url(#boxGrad)" font-size="28" font-weight="bold" font-family="Arial, sans-serif" opacity="0.4">CC</text>
+    <!-- Línea dorada decorativa -->
+    <line x1="-60" y1="70" x2="60" y2="70" stroke="url(#accentGrad)" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+    <!-- Texto placeholder -->
+    <text x="0" y="110" text-anchor="middle" fill="#800020" font-size="16" font-weight="500" font-family="Arial, sans-serif" opacity="0.6">Imagen no disponible</text>
+    <text x="0" y="135" text-anchor="middle" fill="#800020" font-size="12" font-family="Arial, sans-serif" opacity="0.4">CColcas Products</text>
+  </g>
+</svg>
