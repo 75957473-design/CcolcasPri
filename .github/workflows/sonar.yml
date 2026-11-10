@@ -1,0 +1,34 @@
+name: SonarCloud Audit & CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  sonarcloud:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Configurar PHP y Xdebug (para Cobertura)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: xdebug
+
+      - name: Instalar Dependencias de Laravel
+        run: composer install --prefer-dist --no-progress
+
+      - name: Ejecutar Pruebas y Generar Cobertura
+        run: ./vendor/bin/phpunit --coverage-clover=coverage.xml
+
+      - name: Analizar en SonarCloud
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
