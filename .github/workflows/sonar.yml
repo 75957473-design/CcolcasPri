@@ -9,20 +9,50 @@ on:
 jobs:
   sonarcloud:
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: colcasprimero
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: colcasprimero
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      APP_KEY: ${{ secrets.APP_KEY || 'base64:viiW2GUTd3Oei/nvLEk1l6k1zZ2nd3K4y5Tnb3i0Hng=' }}
+
     steps:
       - name: Checkout código
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
 
-      - name: Configurar PHP y Xdebug (para Cobertura)
+      - name: Configurar PHP y Xdebug
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           coverage: xdebug
+          extensions: pdo, pdo_mysql, mysqli
 
       - name: Instalar Dependencias de Laravel
         run: composer install --prefer-dist --no-progress
+
+      - name: Ejecutar Migraciones y Seeder
+        run: php artisan migrate:fresh --seed --force
 
       - name: Ejecutar Pruebas y Generar Cobertura
         run: ./vendor/bin/phpunit --coverage-clover=coverage.xml
