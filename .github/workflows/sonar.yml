@@ -36,7 +36,6 @@ jobs:
       DB_PASSWORD: ""
       SESSION_DRIVER: array
       CACHE_STORE: array
-      APP_KEY: "base64:viiW2GUTd3Oei/nvLEk1l6k1zZ2nd3K4y5Tnb3i0Hng="
 
     steps:
       - name: Checkout código
@@ -53,6 +52,11 @@ jobs:
 
       - name: Instalar Dependencias de Laravel
         run: composer install --prefer-dist --no-progress
+
+      - name: Crear .env y generar APP_KEY
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
 
       - name: Esperar a que MySQL esté listo
         run: |
