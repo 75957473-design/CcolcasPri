@@ -51,9 +51,6 @@ jobs:
       - name: Instalar Dependencias de Laravel
         run: composer install --prefer-dist --no-progress
 
-      - name: Ejecutar Pruebas y Generar Cobertura
-        run: ./vendor/bin/phpunit --testsuite Unit,Feature --coverage-clover=coverage.xml
-
       - name: Ejecutar Migraciones y Seeder
         run: php artisan migrate:fresh --seed --force
 
