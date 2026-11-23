@@ -197,8 +197,8 @@ class CartServiceTest extends TestCase
     public function cp_hu003_020_obtener_conteo_retorna_suma_cantidades()
     {
         $user = User::factory()->create(['password' => Hash::make('password')]);
-        $product1 = Product::factory()->create(['activo' => true]);
-        $product2 = Product::factory()->create(['activo' => true]);
+        $product1 = Product::factory()->create(['stock' => 100, 'activo' => true, 'precio_oferta' => null]);
+        $product2 = Product::factory()->create(['stock' => 100, 'activo' => true, 'precio_oferta' => null]);
 
         $this->cartService->agregar($user, $product1->id, 3);
         $this->cartService->agregar($user, $product2->id, 2);
