@@ -825,7 +825,203 @@ function animateValue(element, start, end, duration) {
     requestAnimationFrame(update);
 }
 
-// Exponer managers globalmente para debugging
+/**
+ * Gestor de Autenticación (HU-002)
+ * - Tabs Login/Register
+ * - Toggle password visibility
+ * - Sincronización carrito localStorage → sesión al autenticarse
+ */
+const AuthManager = {
+    form: null,
+    loginTab: null,
+    registerTab: null,
+    loginPanel: null,
+    registerPanel: null,
+    indicator: null,
+
+    init() {
+        this.form = document.querySelector('.auth-form');
+        this.loginTab = document.getElementById('tab-login');
+        this.registerTab = document.getElementById('tab-register');
+        this.loginPanel = document.getElementById('panel-login');
+        this.registerPanel = document.getElementById('panel-register');
+        this.indicator = document.querySelector('.auth-tab-indicator');
+
+        if (!this.loginTab || !this.registerTab) return;
+
+        this.bindTabs();
+        this.bindPasswordToggles();
+        this.bindFormValidation();
+        this.updateIndicator();
+
+        // Verificar si hay carrito en localStorage para sincronizar tras login
+        this.checkPendingCartSync();
+
+        console.log('🔐 AuthManager inicializado');
+    },
+
+    bindTabs() {
+        const switchTab = (tab) => {
+            const isLogin = tab === 'login';
+
+            // Actualizar tabs
+            this.loginTab.classList.toggle('active', isLogin);
+            this.registerTab.classList.toggle('active', !isLogin);
+            this.loginTab.setAttribute('aria-selected', isLogin);
+            this.registerTab.setAttribute('aria-selected', !isLogin);
+            this.loginTab.tabIndex = isLogin ? 0 : -1;
+            this.registerTab.tabIndex = isLogin ? -1 : 0;
+
+            // Actualizar paneles
+            this.loginPanel.classList.toggle('active', isLogin);
+            this.registerPanel.classList.toggle('active', !isLogin);
+            this.loginPanel.hidden = !isLogin;
+            this.registerPanel.hidden = isLogin;
+
+            // Actualizar indicador
+            this.updateIndicator();
+
+            // Focus en primer input del panel activo
+            const activePanel = isLogin ? this.loginPanel : this.registerPanel;
+            const firstInput = activePanel.querySelector('input:not([type="hidden"]):not([disabled])');
+            firstInput?.focus();
+        };
+
+        this.loginTab.addEventListener('click', () => switchTab('login'));
+        this.registerTab.addEventListener('click', () => switchTab('register'));
+
+        // Navegación por teclado
+        [this.loginTab, this.registerTab].forEach(tab => {
+            tab.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    switchTab(e.key === 'ArrowRight' ? 'register' : 'login');
+                }
+            });
+        });
+    },
+
+    updateIndicator() {
+        if (!this.indicator) return;
+        const activeTab = this.loginTab.classList.contains('active') ? this.loginTab : this.registerTab;
+        this.indicator.style.width = `${activeTab.offsetWidth}px`;
+        this.indicator.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+    },
+
+    bindPasswordToggles() {
+        document.querySelectorAll('.toggle-password').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const wrapper = btn.closest('.input-wrapper');
+                const input = wrapper?.querySelector('input[type="password"], input[type="text"]');
+                const eyeOpen = btn.querySelector('.eye-open');
+                const eyeClosed = btn.querySelector('.eye-closed');
+
+                if (!input) return;
+
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                eyeOpen?.classList.toggle('hidden', !isPassword);
+                eyeClosed?.classList.toggle('hidden', isPassword);
+                btn.setAttribute('aria-label', isPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            });
+        });
+    },
+
+    bindFormValidation() {
+        // Validación en tiempo real
+        document.querySelectorAll('.auth-form input[required]').forEach(input => {
+            input.addEventListener('blur', () => this.validateField(input));
+            input.addEventListener('input', () => {
+                if (input.classList.contains('is-invalid')) {
+                    this.validateField(input);
+                }
+            });
+        });
+
+        // Validación de confirmación de contraseña
+        const passwordReg = document.getElementById('password_reg');
+        const passwordConfirm = document.getElementById('password_confirmation');
+        if (passwordReg && passwordConfirm) {
+            passwordConfirm.addEventListener('input', () => {
+                if (passwordConfirm.value && passwordReg.value !== passwordConfirm.value) {
+                    passwordConfirm.setCustomValidity('Las contraseñas no coinciden');
+                    passwordConfirm.classList.add('is-invalid');
+                } else {
+                    passwordConfirm.setCustomValidity('');
+                    passwordConfirm.classList.remove('is-invalid');
+                }
+            });
+        }
+    },
+
+    validateField(input) {
+        if (!input.checkValidity()) {
+            input.classList.add('is-invalid');
+        } else {
+            input.classList.remove('is-invalid');
+        }
+    },
+
+    /**
+     * Sincronizar carrito de localStorage con la sesión del servidor tras login/registro
+     */
+    async checkPendingCartSync() {
+        const cart = CartManager.getCart();
+        if (cart.length === 0) return;
+
+        // Verificar si hay un intento de login/registro reciente
+        const pendingSync = sessionStorage.getItem('ccolcas_pending_cart_sync');
+        if (pendingSync) {
+            sessionStorage.removeItem('ccolcas_pending_cart_sync');
+            await this.syncCartToServer(cart);
+        }
+    },
+
+    async syncCartToServer(cart) {
+        try {
+            const response = await fetch(`${CColcas.baseUrl}/api/cart/sync`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': CColcas.csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ items: cart })
+            });
+
+            if (response.ok) {
+                // Limpiar carrito local si la sincronización fue exitosa
+                CartManager.clear();
+                ToastManager.success('🛒 Tu carrito se ha sincronizado con tu cuenta');
+            }
+        } catch (error) {
+            console.error('Error sincronizando carrito:', error);
+            // Mantener carrito en localStorage para reintentar después
+        }
+    },
+
+    /**
+     * Marcar carrito para sincronizar después del login
+     */
+    markCartForSync() {
+        const cart = CartManager.getCart();
+        if (cart.length > 0) {
+            sessionStorage.setItem('ccolcas_pending_cart_sync', 'true');
+        }
+    }
+};
+
+// Marcar carrito para sincronizar al hacer click en login/register
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.btn-login, .btn-register').forEach(btn => {
+        btn.addEventListener('click', () => AuthManager.markCartForSync());
+    });
+});
+
+// Exponer globalmente
+window.CColcas.AuthManager = AuthManager;
 window.CColcas.Utils = Utils;
 window.CColcas.CartManager = CartManager;
 window.CColcas.SearchManager = SearchManager;

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +23,22 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::prefix('api')->group(function () {
     Route::get('/buscar', [HomeController::class, 'buscar'])->name('api.buscar');
     Route::get('/categoria/{categoria}', [HomeController::class, 'categoria'])->name('api.categoria');
+});
+
+// Rutas de Autenticación (HU-002)
+Route::middleware('guest')->group(function () {
+    // Login
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.post');
+
+    // Registro
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register'])->name('register.post');
+});
+
+// Logout (requiere autenticación)
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
 // Rutas adicionales para futuro carrito/checkout
