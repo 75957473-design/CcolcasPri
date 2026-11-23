@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Order extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'order_code',
+        'user_id',
+        'total_amount',
+        'status',
+        'shipping_address',
+        'notes',
+    ];
+
+    protected $casts = [
+        'total_amount' => 'decimal:2',
+        'status' => 'string',
+    ];
+
+    /**
+     * Estados válidos del pedido
+     */
+    public const STATUS_PENDIENTE_PAGO = 'pendiente_pago';
+    public const STATUS_PAGADO = 'pagado';
+    public const STATUS_ENVIADO = 'enviado';
+    public const STATUS_ENTREGADO = 'entregado';
+    public const STATUS_CANCELADO = 'cancelado';
+
+    public const STATUSES = [
+        self::STATUS_PENDIENTE_PAGO,
+        self::STATUS_PAGADO,
+        self::STATUS_ENVIADO,
+        self::STATUS_ENTREGADO,
+        self::STATUS_CANCELADO,
+    ];
+
+    /**
+     * Relación: Un pedido pertenece a un usuario
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Relación: Un pedido tiene muchos ítems
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Scope: Pedidos pendientes de pago
+     */
+    public function scopePendientePago($query)
+    {
+        return $query->where('status', self::STATUS_PENDIENTE_PAGO);
+    }
+
+    /**
+     * Scope: Pedidos del usuario autenticado
+     */
+    public function scopeForUser($query, $userId)
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    /**
+     * Genera un código de orden único: ORD-YYYYMMDD-XXXXX
+     */
+    public static function generateOrderCode(): string
+    {
+        $date = now()->format('Ymd');
+        $random = strtoupper(substr(md5(uniqid(mt_rand(), true)), 0, 5));
+        return "ORD-{$date}-{$random}";
+    }
+
+    /**
+     * Verifica si el pedido puede ser pagado (HU-004)
+     */
+    public function canBePaid(): bool
+    {
+        return $this->status === self::STATUS_PENDIENTE_PAGO;
+    }
+}

@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -41,12 +43,31 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
-// Rutas adicionales para futuro carrito/checkout
-Route::prefix('carrito')->name('carrito.')->group(function () {
-    // Route::get('/', [CartController::class, 'index'])->name('index');
-    // Route::post('/agregar', [CartController::class, 'agregar'])->name('agregar');
-    // Route::delete('/eliminar/{id}', [CartController::class, 'eliminar'])->name('eliminar');
+// ========================
+// HU-003: CARRITO DE COMPRAS
+// ========================
+Route::prefix('cart')->name('cart.')->group(function () {
+    // Públicas (visitantes + autenticados)
+    Route::get('/', [CartController::class, 'index'])->name('index');
+    Route::get('/count', [CartController::class, 'count'])->name('count');
+    Route::post('/add', [CartController::class, 'store'])->name('add');
+
+    // Solo autenticados (requieren MySQL)
+    Route::middleware('auth')->group(function () {
+        Route::put('/update/{productId}', [CartController::class, 'update'])->name('update');
+        Route::post('/increment/{productId}', [CartController::class, 'increment'])->name('increment');
+        Route::post('/decrement/{productId}', [CartController::class, 'decrement'])->name('decrement');
+        Route::delete('/remove/{productId}', [CartController::class, 'destroy'])->name('remove');
+        Route::post('/clear', [CartController::class, 'clear'])->name('clear');
+    });
 });
 
-// Rutas de autenticación (Laravel Breeze/Fortify si se instala)
-// require __DIR__.'/auth.php';
+// ========================
+// HU-003: PEDIDOS (PRE-PAGO)
+// ========================
+Route::middleware('auth')->prefix('orders')->name('orders.')->group(function () {
+    Route::get('/', [OrderController::class, 'index'])->name('index');
+    Route::get('/{order}/summary', [OrderController::class, 'summary'])->name('summary');
+    Route::post('/create', [OrderController::class, 'store'])->name('create');
+    Route::get('/{order}', [OrderController::class, 'show'])->name('show');
+});

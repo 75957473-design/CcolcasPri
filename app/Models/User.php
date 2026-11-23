@@ -48,4 +48,36 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Relación: Un usuario tiene muchos ítems en su carrito
+     */
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    /**
+     * Relación: Un usuario tiene muchos pedidos
+     */
+    public function orders()
+    {
+        return $this->hasMany(Order::class)->latest();
+    }
+
+    /**
+     * Obtiene el carrito activo del usuario con detalles
+     */
+    public function getActiveCart()
+    {
+        return $this->cartItems()->with('product.category')->get();
+    }
+
+    /**
+     * Cuenta total de productos en el carrito (para badge)
+     */
+    public function getCartCountAttribute(): int
+    {
+        return $this->cartItems()->sum('quantity');
+    }
 }

@@ -136,4 +136,48 @@ class Product extends Model
         }
         return asset('images/productos/placeholder.png');
     }
+
+    /**
+     * Relación: Un producto puede estar en muchos carritos
+     */
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    /**
+     * Relación: Un producto puede estar en muchos pedidos (ítems de pedido)
+     */
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Verifica si hay stock suficiente para una cantidad
+     */
+    public function hasStock(int $quantity): bool
+    {
+        return $this->stock >= $quantity;
+    }
+
+    /**
+     * Descuenta stock (para uso en transacciones)
+     */
+    public function decreaseStock(int $quantity): bool
+    {
+        if (!$this->hasStock($quantity)) {
+            return false;
+        }
+        $this->decrement('stock', $quantity);
+        return true;
+    }
+
+    /**
+     * Incrementa stock (para cancelaciones)
+     */
+    public function increaseStock(int $quantity): void
+    {
+        $this->increment('stock', $quantity);
+    }
 }

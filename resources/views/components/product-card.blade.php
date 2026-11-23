@@ -14,7 +14,7 @@ $compacto = $compacto ?? false;
 if (!$producto) return;
 ?>
 
-<article class="product-card {{ $compacto ? 'compact' : '' }}" data-product-id="{{ $producto->id }}" itemscope itemtype="https://schema.org/Product">
+<article class="product-card {{ $compacto ? 'compact' : '' }}" data-product-id="{{ $producto->id }}" itemscope itemtype="https://schema.org/Product" dusk="product-card-{{ $producto->id }}">
     {{-- Badge de oferta --}}
     @if($producto->tiene_oferta)
         <div class="product-badge product-badge-oferta" aria-label="Oferta: {{ $producto->porcentaje_descuento }}% de descuento">
@@ -103,7 +103,8 @@ if (!$producto) return;
                 data-product-price="{{ $producto->precio_venta }}"
                 data-product-image="{{ $producto->imagen_url_con_fallback }}"
                 {{ $producto->stock === 0 ? 'disabled aria-disabled="true"' : '' }}
-                aria-label="{{ $producto->stock === 0 ? 'Producto agotado' : 'Agregar ' . $producto->nombre . ' al carrito' }}">
+                aria-label="{{ $producto->stock === 0 ? 'Producto agotado' : 'Agregar ' . $producto->nombre . ' al carrito' }}"
+                dusk="btn-agregar-{{ $producto->id }}">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
