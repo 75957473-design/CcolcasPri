@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('order_code', 20)->unique(); // Cód. único: ORD-YYYYMMDD-XXXXX
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->decimal('total_amount', 10, 2);
-            $table->enum('status', ['pendiente_pago', 'pagado', 'enviado', 'entregado', 'cancelado'])->default('pendiente_pago');
+            $table->enum('status', ['pendiente_pago', 'aceptado', 'pagado', 'enviado', 'entregado', 'cancelado'])->default('pendiente_pago');
             $table->text('shipping_address');
             $table->text('notes')->nullable();
             $table->timestamps();

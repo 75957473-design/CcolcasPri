@@ -18,17 +18,20 @@ class Order extends Model
         'status',
         'shipping_address',
         'notes',
+        'accepted_at',
     ];
 
     protected $casts = [
         'total_amount' => 'decimal:2',
         'status' => 'string',
+        'accepted_at' => 'datetime',
     ];
 
     /**
      * Estados válidos del pedido
      */
     public const STATUS_PENDIENTE_PAGO = 'pendiente_pago';
+    public const STATUS_ACEPTADO = 'aceptado';
     public const STATUS_PAGADO = 'pagado';
     public const STATUS_ENVIADO = 'enviado';
     public const STATUS_ENTREGADO = 'entregado';
@@ -36,6 +39,7 @@ class Order extends Model
 
     public const STATUSES = [
         self::STATUS_PENDIENTE_PAGO,
+        self::STATUS_ACEPTADO,
         self::STATUS_PAGADO,
         self::STATUS_ENVIADO,
         self::STATUS_ENTREGADO,
@@ -59,7 +63,25 @@ class Order extends Model
     }
 
     /**
-     * Scope: Pedidos pendientes de pago
+     * Scope: Pedidos pendientes de pago (para vendedor)
+     */
+    public function scopePendientes($query)
+    {
+        return $query->where('status', self::STATUS_PENDIENTE_PAGO)
+                     ->with(['user', 'items']);
+    }
+
+    /**
+     * Scope: Pedidos aceptados (para vendedor)
+     */
+    public function scopeAceptados($query)
+    {
+        return $query->where('status', self::STATUS_ACEPTADO)
+                     ->with(['user', 'items']);
+    }
+
+    /**
+     * Scope: Pedidos pendientes de pago (legacy)
      */
     public function scopePendientePago($query)
     {
