@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\Delivery\DeliveryOrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Seller\SellerOrderController;
@@ -80,4 +81,13 @@ Route::middleware(['auth', 'seller'])->prefix('vendedor')->name('vendedor.')->gr
     Route::get('/pedidos-pendientes', [SellerOrderController::class, 'pending'])->name('pedidos.pendientes');
     Route::get('/pedidos-aceptados', [SellerOrderController::class, 'accepted'])->name('pedidos.aceptados');
     Route::patch('/pedidos/{order}/aceptar', [SellerOrderController::class, 'accept'])->name('pedidos.aceptar');
+});
+
+// ========================
+// HU-005: PANEL DE REPARTIDOR
+// ========================
+Route::middleware(['auth', 'delivery'])->prefix('repartidor')->name('repartidor.')->group(function () {
+    Route::get('/entregas-pendientes', [DeliveryOrderController::class, 'index'])->name('entregas.pendientes');
+    Route::get('/entregas-completadas', [DeliveryOrderController::class, 'history'])->name('entregas.completadas');
+    Route::patch('/pedidos/{order}/confirmar-entrega', [DeliveryOrderController::class, 'deliver'])->name('entregas.confirmar');
 });
