@@ -19,12 +19,15 @@ class Order extends Model
         'shipping_address',
         'notes',
         'accepted_at',
+        'delivery_driver_id',
+        'delivered_at',
     ];
 
     protected $casts = [
         'total_amount' => 'decimal:2',
         'status' => 'string',
         'accepted_at' => 'datetime',
+        'delivered_at' => 'datetime',
     ];
 
     /**
@@ -63,6 +66,14 @@ class Order extends Model
     }
 
     /**
+     * Relación: Repartidor que entregó el pedido
+     */
+    public function deliveryDriver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'delivery_driver_id');
+    }
+
+    /**
      * Scope: Pedidos pendientes de pago (para vendedor)
      */
     public function scopePendientes($query)
@@ -78,6 +89,24 @@ class Order extends Model
     {
         return $query->where('status', self::STATUS_ACEPTADO)
                      ->with(['user', 'items']);
+    }
+
+    /**
+     * Scope: Pedidos por entregar (para repartidor) - status = 'aceptado'
+     */
+    public function scopePorEntregar($query)
+    {
+        return $query->where('status', self::STATUS_ACEPTADO)
+                     ->with(['user', 'items', 'deliveryDriver']);
+    }
+
+    /**
+     * Scope: Pedidos entregados (para repartidor) - status = 'entregado'
+     */
+    public function scopeEntregados($query)
+    {
+        return $query->where('status', self::STATUS_ENTREGADO)
+                     ->with(['user', 'items', 'deliveryDriver']);
     }
 
     /**

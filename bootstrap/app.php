@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'seller' => \App\Http\Middleware\EnsureUserIsSeller::class,
+            'delivery' => \App\Http\Middleware\EnsureUserIsDelivery::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -2841,3 +2841,436 @@ a:hover {
     border: 1px solid #c3e6cb;
     color: #155724;
 }
+
+/* ============================================
+   DELIVERY PANEL - REPARTIDOR (HU-005)
+   ============================================ */
+
+/* Page Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--color-texto);
+    margin: 0;
+}
+
+/* Delivery Tabs */
+.delivery-tabs {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    border-bottom: 2px solid var(--color-borde);
+    padding-bottom: 4px;
+}
+
+.delivery-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    color: var(--color-texto-secundario);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.delivery-tab:hover {
+    background: var(--color-fondo);
+    color: var(--color-primario);
+}
+
+.delivery-tab.active {
+    background: var(--color-primario);
+    color: var(--color-fondo-claro);
+}
+
+.delivery-tab.active:hover {
+    background: var(--color-primario-oscuro);
+    color: var(--color-fondo-claro);
+}
+
+/* Empty State */
+.delivery-empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    background: var(--color-fondo-claro);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-borde);
+}
+
+.delivery-empty-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 24px;
+    color: var(--color-borde);
+}
+
+.delivery-empty-state h2 {
+    margin: 0 0 12px;
+    color: var(--color-texto);
+}
+
+.delivery-empty-state p {
+    margin: 0 0 24px;
+    color: var(--color-texto-secundario);
+}
+
+/* Orders List */
+.delivery-orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.delivery-order-card {
+    background: var(--color-fondo-claro);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.delivery-order-card:hover {
+    box-shadow: var(--shadow-media);
+    border-color: var(--color-primario-claro);
+}
+
+/* Card Header */
+.delivery-order-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+    background: var(--color-fondo);
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.delivery-order-code {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.delivery-order-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-texto-secundario);
+    font-weight: 600;
+}
+
+.delivery-order-code-value {
+    font-size: 16px;
+    color: var(--color-primario);
+    font-family: 'Monospace', monospace;
+}
+
+.delivery-order-date {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+}
+
+.delivery-order-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.delivery-order-status .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Card Body */
+.delivery-order-body {
+    padding: 20px;
+}
+
+.delivery-order-customer {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-borde);
+    font-size: 14px;
+}
+
+.delivery-order-customer strong {
+    color: var(--color-texto);
+}
+
+.delivery-order-customer a {
+    color: var(--color-primario);
+    font-weight: 500;
+}
+
+.delivery-order-customer a:hover {
+    text-decoration: underline;
+}
+
+.delivery-order-address {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-borde);
+    font-size: 14px;
+    white-space: pre-line;
+}
+
+.delivery-order-address strong {
+    color: var(--color-texto);
+}
+
+.delivery-order-items {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.delivery-order-items strong {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--color-texto);
+}
+
+.delivery-items-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.delivery-items-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 14px;
+}
+
+.delivery-items-list li:not(:last-child) {
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.delivery-item-price {
+    color: var(--color-primario);
+    font-weight: 600;
+}
+
+.delivery-order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.delivery-order-total .total-amount {
+    color: var(--color-primario);
+}
+
+.delivery-order-driver {
+    padding-top: 12px;
+    font-size: 14px;
+    color: var(--color-texto-secundario);
+}
+
+.delivery-order-driver strong {
+    color: var(--color-texto);
+}
+
+/* Card Actions */
+.delivery-order-actions {
+    padding: 16px 20px;
+    background: var(--color-fondo);
+    border-top: 1px solid var(--color-borde);
+}
+
+.btn-deliver {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--color-primario);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-deliver:hover {
+    background: var(--color-primario-oscuro);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-media);
+}
+
+.btn-deliver:focus-visible {
+    outline: 2px solid var(--color-secundario);
+    outline-offset: 2px;
+}
+
+/* Delivered Card */
+.delivery-order-card.delivered {
+    border-left: 4px solid var(--color-exito);
+}
+
+.delivery-order-card.delivered .delivery-order-status {
+    background: #d4edda;
+    color: #155724;
+}
+
+/* Pagination */
+.delivery-pagination {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+}
+
+.delivery-pagination .pagination {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.delivery-pagination .page-item .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    background: var(--color-fondo-claro);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radius-sm);
+    color: var(--color-texto);
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.delivery-pagination .page-item .page-link:hover {
+    background: var(--color-primario);
+    border-color: var(--color-primario);
+    color: white;
+}
+
+.delivery-pagination .page-item.active .page-link {
+    background: var(--color-primario);
+    border-color: var(--color-primario);
+    color: white;
+}
+
+.delivery-pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    margin-bottom: 20px;
+}
+
+.breadcrumb-list {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-texto-secundario);
+    flex-wrap: wrap;
+}
+
+.breadcrumb-list li:not(:last-child)::after {
+    content: '/';
+    margin-left: 8px;
+    color: var(--color-borde);
+}
+
+.breadcrumb-list a {
+    color: var(--color-texto-secundario);
+    transition: var(--transition);
+}
+
+.breadcrumb-list a:hover {
+    color: var(--color-primario);
+}
+
+.breadcrumb-list li[aria-current="page"] {
+    color: var(--color-texto);
+    font-weight: 500;
+}
+
+/* Responsive Delivery */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .page-title {
+        font-size: 22px;
+    }
+
+    .delivery-tabs {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 8px;
+    }
+
+    .delivery-tab {
+        white-space: nowrap;
+    }
+
+    .delivery-order-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .delivery-order-status {
+        align-self: flex-start;
+    }
+
+    .delivery-order-total {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .delivery-order-actions .btn-deliver {
+        width: 100%;
+    }
+
+    .delivery-items-list li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+}
