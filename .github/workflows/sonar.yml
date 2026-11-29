@@ -1,0 +1,96 @@
+name: SonarCloud Audit & CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  sonarcloud:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: colcasprimero
+          MYSQL_ROOT_PASSWORD: ""
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+        # MySQL 8.0 usa caching_sha2_password por defecto; PHP mysqlnd necesita mysql_native_password
+        command: --default-authentication-plugin=mysql_native_password
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: colcasprimero
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar PHP y Xdebug
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: xdebug
+          extensions: pdo, pdo_mysql, mysqli
+
+      - name: Instalar Dependencias de Laravel
+        run: composer install --prefer-dist --no-progress
+
+      - name: Crear .env y generar APP_KEY
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan config:clear
+          echo "APP_KEY generada:" && grep APP_KEY .env
+
+      - name: Esperar a que MySQL esté listo
+        run: |
+          for i in {1..30}; do
+            mysqladmin ping -h 127.0.0.1 -u root --password="" --silent && break
+            echo "Esperando MySQL... ($i/30)"
+            sleep 2
+          done
+
+      - name: Configurar MySQL para tests (auth plugin)
+        run: |
+          mysql -h 127.0.0.1 -u root --password="" -e "ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY ''; FLUSH PRIVILEGES;"
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias de Node.js y compilar assets (Vite)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Ejecutar Migraciones y Seeder
+        run: php artisan migrate:fresh --seed --force
+
+      - name: Ejecutar Pruebas (Unit y Feature) y Generar Cobertura
+        run: ./vendor/bin/phpunit --testsuite Unit,Feature --coverage-clover=coverage.xml
+
+      - name: Analizar en SonarCloud
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

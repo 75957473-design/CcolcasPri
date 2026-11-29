@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f0f4f8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#dbeafe;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#800020;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#a60028;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ffd700;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e6c200;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bgGrad)"/>
+  <g transform="translate(200, 200)">
+    <!-- Elementos decorativos de productos de limpieza -->
+    <!-- Botella spray -->
+    <g transform="translate(-70, -20)">
+      <path d="M-20,40 L-20,-10 Q-20,-30 0,-30 Q20,-30 20,-10 L20,40 Z" fill="white" stroke="url(#heroGrad)" stroke-width="2" opacity="0.9"/>
+      <path d="M-10,-10 Q-10,-25 0,-25 Q10,-25 10,-10" fill="url(#heroGrad)" opacity="0.3"/>
+      <circle cx="0" cy="-25" r="8" fill="url(#goldGrad)" opacity="0.8"/>
+      <path d="M-5,-33 L-8,-40 M0,-33 L0,-40 M5,-33 L8,-40" stroke="url(#heroGrad)" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <!-- Botella jabón -->
+    <g transform="translate(70, -10)">
+      <path d="M-18,50 L-18,-20 Q-18,-40 0,-40 Q18,-40 18,-20 L18,50 Z" fill="white" stroke="url(#heroGrad)" stroke-width="2" opacity="0.9"/>
+      <rect x="-12" y="-10" width="24" height="20" rx="3" fill="url(#goldGrad)" opacity="0.4"/>
+      <circle cx="0" cy="0" r="6" fill="url(#heroGrad)" opacity="0.6"/>
+    </g>
+    <!-- Esponja -->
+    <g transform="translate(0, 70)">
+      <rect x="-35" y="-15" width="70" height="30" rx="8" fill="url(#goldGrad)" opacity="0.5"/>
+      <rect x="-30" y="-10" width="60" height="20" rx="5" fill="url(#heroGrad)" opacity="0.3"/>
+      <circle cx="-15" cy="0" r="4" fill="white" opacity="0.5"/>
+      <circle cx="15" cy="0" r="4" fill="white" opacity="0.5"/>
+    </g>
+    <!-- Logo CC central -->
+    <circle cx="0" cy="-5" r="45" fill="url(#heroGrad)" opacity="0.15"/>
+    <text x="0" y="8" text-anchor="middle" fill="url(#heroGrad)" font-size="42" font-weight="bold" font-family="Arial, sans-serif">CC</text>
+    <text x="0" y="55" text-anchor="middle" fill="url(#goldGrad)" font-size="14" font-weight="600" font-family="Arial, sans-serif" letter-spacing="2">PRODUCTOS DE LIMPIEZA</text>
+    <line x1="-80" y1="80" x2="80" y2="80" stroke="url(#goldGrad)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  </g>
+</svg>
