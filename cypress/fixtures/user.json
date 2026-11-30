@@ -1,0 +1,26 @@
+{
+  "comprador": {
+    "name": "Usuario Comprador",
+    "email": "comprador@cColcas.com",
+    "password": "Password123"
+  },
+  "vendedor": {
+    "name": "Usuario Vendedor",
+    "email": "vendedor@cColcas.com",
+    "password": "Password123",
+    "address": "Av. Test 123, Lima"
+  },
+  "repartidor": {
+    "name": "Usuario Repartidor",
+    "email": "repartidor@cColcas.com",
+    "password": "Password123",
+    "address": "Av. Entrega 456, Lima"
+  },
+  "producto": {
+    "nombre": "Detergente CColcas Premium",
+    "precio": 25.50,
+    "descripcion": "Detergente concentrado para ropa",
+    "categoria": "Productos para la casa",
+    "stock": 100
+  }
+}
