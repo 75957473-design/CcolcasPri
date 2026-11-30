@@ -14,7 +14,7 @@
                 </h1>
                 <p class="hero-description">
                     Descubre nuestra línea completa de productos de limpieza para el hogar.
-                    Calidad, rendimiento y los mejores precios del mercado boliviano.
+                    Calidad, rendimiento y los mejores precios del mercado peruano.
                 </p>
                 <div class="hero-actions">
                     <a href="#productos" class="btn btn-primary btn-lg">Ver Catálogo</a>
@@ -35,7 +35,7 @@
                     </div>
                     <div class="stat">
                         <strong class="stat-number">100%</strong>
-                        <span class="stat-label">Boliviano</span>
+                        <span class="stat-label">Peruano</span>
                     </div>
                 </div>
             </div>
@@ -219,7 +219,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                     </div>
                     <h3>Calidad Garantizada</h3>
-                    <p>Productos probados y certificados para el hogar boliviano</p>
+                    <p>Productos probados y certificados para el hogar peruano</p>
                 </article>
                 <article class="benefit">
                     <div class="benefit-icon" aria-hidden="true">

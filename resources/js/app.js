@@ -42,11 +42,11 @@ const Utils = {
         };
     },
 
-    // Formatear precio boliviano
+    // Formatear precio en soles peruanos
     formatPrice(price) {
-        return new Intl.NumberFormat('es-BO', {
+        return new Intl.NumberFormat('es-PE', {
             style: 'currency',
-            currency: 'BOB',
+            currency: 'PEN',
             minimumFractionDigits: 2
         }).format(price);
     },
@@ -819,7 +819,7 @@ function animateValue(element, start, end, duration) {
         const progress = Math.min(elapsed / duration, 1);
         const easeOut = 1 - Math.pow(1 - progress, 3);
         const current = Math.floor(start + (end - start) * easeOut);
-        element.textContent = current.toLocaleString('es-BO');
+        element.textContent = current.toLocaleString('es-PE');
         if (progress < 1) requestAnimationFrame(update);
     }
     requestAnimationFrame(update);

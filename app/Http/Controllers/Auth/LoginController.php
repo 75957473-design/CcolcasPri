@@ -47,7 +47,31 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        // Redirección basada en rol
+        return $this->redirectByRole($usuario);
+    }
+
+    /**
+     * Redirige al usuario según su rol
+     */
+    protected function redirectByRole($usuario): RedirectResponse
+    {
+        // Si hay URL intencionada (usuario intentó acceder a ruta protegida), respetarla
+        if (session()->has('url.intended')) {
+            return redirect()->intended('/');
+        }
+
+        // Redirección por rol
+        if ($usuario->is_seller) {
+            return redirect()->route('vendedor.pedidos.pendientes');
+        }
+
+        if (in_array($usuario->role, ['repartidor', 'admin'])) {
+            return redirect()->route('repartidor.entregas.pendientes');
+        }
+
+        // Comprador por defecto
+        return redirect()->route('home');
     }
 
     /**

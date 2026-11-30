@@ -24,6 +24,8 @@ class User extends Authenticatable
         'password',
         'phone',
         'address',
+        'role',
+        'is_seller',
     ];
 
     /**
