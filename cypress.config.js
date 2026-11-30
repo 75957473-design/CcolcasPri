@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'cypress'
 import plugins from './cypress/plugins/index.js'
 
