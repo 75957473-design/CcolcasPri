@@ -13,13 +13,21 @@ use Tests\TestCase;
 /**
  * HU-003: Pedido Pre-Pago
  * Pruebas de integración HTTP: Ruta → Controller → OrderService → Model → BD → JSON
+ *
+ * CP-INT-015: Registrar pedido en estado pendiente de pago desde el carrito
+ * CP-INT-016: Listar, ver detalle y resumen de pedidos propios
+ * CP-INT-017: Verificar que todos los endpoints de pedidos requieren autenticación
  */
 class OrderControllerIntegrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test Escenario 1: Crear pedido pre-pago con carrito válido → 201 */
-    public function test_crear_pedido_pre_pago_exitoso(): void
+    // ================================================================
+    // CP-INT-015: Registrar pedido en estado pendiente de pago desde el carrito
+    // ================================================================
+
+    /** @test CP-INT-015 Escenario 1: Crear pedido exitoso con carrito válido y dirección */
+    public function test_CP_INT_015_crear_pedido_exitoso_carrito_valido_direccion(): void
     {
         $user = User::factory()->create([
             'password' => Hash::make('password'),
@@ -82,8 +90,8 @@ class OrderControllerIntegrationTest extends TestCase
         $this->assertDatabaseCount('cart_items', 0);
     }
 
-    /** @test Escenario 2: Crear pedido con carrito vacío → 422 */
-    public function test_crear_pedido_carrito_vacio_rechazado(): void
+    /** @test CP-INT-015 Escenario 2: Crear pedido con carrito vacío */
+    public function test_CP_INT_015_crear_pedido_carrito_vacio_rechazado(): void
     {
         $user = User::factory()->create(['password' => Hash::make('password'), 'address' => 'Av. Test']);
 
@@ -94,8 +102,8 @@ class OrderControllerIntegrationTest extends TestCase
             ->assertJsonValidationErrors(['cart']);
     }
 
-    /** @test Escenario 3: Crear pedido sin dirección usa dirección por defecto */
-    public function test_crear_pedido_sin_direccion_usa_default(): void
+    /** @test CP-INT-015 Escenario 3: Crear pedido sin dirección de envío (usa valor por defecto) */
+    public function test_CP_INT_015_crear_pedido_sin_direccion_usa_default(): void
     {
         $user = User::factory()->create(['password' => Hash::make('password'), 'address' => null]);
         $product = Product::factory()->create(['stock' => 10, 'precio' => 15.00, 'precio_oferta' => null]);
@@ -110,8 +118,12 @@ class OrderControllerIntegrationTest extends TestCase
             ->assertJsonPath('order.shipping_address', 'Dirección no registrada');
     }
 
-    /** @test Escenario 4: Listar pedidos del usuario */
-    public function test_listar_pedidos_usuario(): void
+    // ================================================================
+    // CP-INT-016: Listar, ver detalle y resumen de pedidos propios
+    // ================================================================
+
+    /** @test CP-INT-016 Escenario 1: Listar pedidos del usuario autenticado */
+    public function test_CP_INT_016_listar_pedidos_usuario(): void
     {
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
@@ -156,19 +168,19 @@ class OrderControllerIntegrationTest extends TestCase
                 ]
             ]);
 
-        // Verificar que nuestros 3 pedidos están en la respuesta (pueden haber más de otros tests)
+        // Verificar que nuestros 3 pedidos están en la respuesta
         $data = $response->json('data');
         $ourOrderIds = [$order1->id, $order2->id, $order3->id];
-        
+
         $found = [];
         foreach ($data as $o) {
             if (in_array($o['id'], $ourOrderIds)) {
                 $found[] = $o;
             }
         }
-        
+
         $this->assertCount(3, $found, 'Debe encontrar nuestros 3 pedidos creados');
-        
+
         // Verificar que todos nuestros pedidos están presentes (sin depender del orden exacto)
         $foundIds = array_column($found, 'id');
         $this->assertContains($order1->id, $foundIds);
@@ -176,8 +188,8 @@ class OrderControllerIntegrationTest extends TestCase
         $this->assertContains($order3->id, $foundIds);
     }
 
-    /** @test Escenario 5: Detalle de pedido propio */
-    public function test_detalle_pedido_propio(): void
+    /** @test CP-INT-016 Escenario 2: Detalle de pedido propio */
+    public function test_CP_INT_016_detalle_pedido_propio(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['nombre' => 'Test', 'precio' => 50.00, 'precio_oferta' => null]);
@@ -211,8 +223,8 @@ class OrderControllerIntegrationTest extends TestCase
             ->assertJsonPath('items.0.subtotal', '100.00');
     }
 
-    /** @test Escenario 6: Detalle de pedido ajeno → 404 */
-    public function test_detalle_pedido_ajeno_retorna_404(): void
+    /** @test CP-INT-016 Escenario 3: Detalle de pedido ajeno */
+    public function test_CP_INT_016_detalle_pedido_ajeno_retorna_404(): void
     {
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
@@ -227,8 +239,8 @@ class OrderControllerIntegrationTest extends TestCase
             ->assertJsonPath('message', 'Pedido no encontrado');
     }
 
-    /** @test Escenario 7: Resumen de pedido */
-    public function test_resumen_pedido(): void
+    /** @test CP-INT-016 Escenario 4: Resumen de pedido */
+    public function test_CP_INT_016_resumen_pedido(): void
     {
         $user = User::factory()->create();
         $order = Order::factory()->create(['user_id' => $user->id, 'status' => 'pendiente_pago', 'total_amount' => 100]);
@@ -240,8 +252,8 @@ class OrderControllerIntegrationTest extends TestCase
             ->assertJsonStructure(['data' => ['order', 'items', 'total', 'canBePaid']]);
     }
 
-    /** @test Escenario 8: Pedido pagado no puede pagarse */
-    public function test_pedido_pagado_no_puede_pagarse(): void
+    /** @test CP-INT-016 Escenario 5: Pedido en estado pagado no puede pagarse */
+    public function test_CP_INT_016_pedido_pagado_no_puede_pagarse(): void
     {
         $user = User::factory()->create();
         $order = Order::factory()->create(['user_id' => $user->id, 'status' => 'pagado']);
@@ -252,8 +264,12 @@ class OrderControllerIntegrationTest extends TestCase
             ->assertJsonPath('can_be_paid', false);
     }
 
-    /** @test Escenario 9: Requiere autenticación → 401 */
-    public function test_requiere_autenticacion(): void
+    // ================================================================
+    // CP-INT-017: Verificar que todos los endpoints de pedidos requieren autenticación
+    // ================================================================
+
+    /** @test CP-INT-017 Escenario 1: Acceso sin autenticar a cualquier función de pedidos */
+    public function test_CP_INT_017_requiere_autenticacion(): void
     {
         $this->postJson('/api/orders')->assertStatus(401);
         $this->getJson('/api/orders')->assertStatus(401);

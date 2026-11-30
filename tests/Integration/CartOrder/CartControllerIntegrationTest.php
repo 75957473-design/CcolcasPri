@@ -11,13 +11,24 @@ use Tests\TestCase;
 /**
  * HU-003: Carrito Interactivo
  * Pruebas de integración HTTP: Ruta → Controller → CartService → Model → BD → JSON
+ *
+ * CP-INT-009: Agregar productos al carrito del usuario autenticado
+ * CP-INT-010: Obtener resumen, conteo y estado del carrito
+ * CP-INT-011: Modificar cantidad de un producto en el carrito (actualizar directamente, incrementar o decrementar)
+ * CP-INT-012: Eliminar un producto específico del carrito
+ * CP-INT-013: Vaciar completamente el carrito del usuario
+ * CP-INT-014: Verificar que todos los endpoints de carrito requieren autenticación
  */
 class CartControllerIntegrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test Escenario 1: Agregar producto al carrito (usuario autenticado) */
-    public function test_agregar_producto_al_carrito_usuario_autenticado(): void
+    // ================================================================
+    // CP-INT-009: Agregar productos al carrito del usuario autenticado
+    // ================================================================
+
+    /** @test CP-INT-009 Escenario 1: Agregar producto con cantidad explícita */
+    public function test_CP_INT_009_agregar_producto_con_cantidad_explicita(): void
     {
         $user = User::factory()->create(['password' => Hash::make('password')]);
         $product = Product::factory()->create(['stock' => 10, 'precio' => 15.00, 'precio_oferta' => null, 'nombre' => 'Detergente']);
@@ -30,10 +41,10 @@ class CartControllerIntegrationTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
             ->assertJsonPath('message', 'Producto agregado al carrito')
-            ->assertJsonPath('cart_count', 2) // sum of quantities
+            ->assertJsonPath('cart_count', 2)
             ->assertJsonPath('item.product_id', $product->id)
             ->assertJsonPath('item.quantity', 2)
-            ->assertJsonPath('item.unit_price', 15) // JSON returns number
+            ->assertJsonPath('item.unit_price', 15)
             ->assertJsonPath('item.subtotal', 30);
 
         // Verificar persistencia en BD
@@ -44,8 +55,8 @@ class CartControllerIntegrationTest extends TestCase
         ]);
     }
 
-    /** @test Escenario 2: Agregar producto con cantidad por defecto (1) */
-    public function test_agregar_producto_cantidad_por_defecto(): void
+    /** @test CP-INT-009 Escenario 2: Agregar producto con cantidad por defecto */
+    public function test_CP_INT_009_agregar_producto_cantidad_por_defecto(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10, 'precio' => 15.00, 'precio_oferta' => null]);
@@ -64,8 +75,8 @@ class CartControllerIntegrationTest extends TestCase
         ]);
     }
 
-    /** @test Escenario 3: Agregar mismo producto dos veces suma cantidades */
-    public function test_agregar_mismo_producto_suma_cantidades(): void
+    /** @test CP-INT-009 Escenario 3: Agregar mismo producto suma cantidades */
+    public function test_CP_INT_009_agregar_mismo_producto_suma_cantidades(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10, 'precio' => 15.00, 'precio_oferta' => null]);
@@ -81,8 +92,8 @@ class CartControllerIntegrationTest extends TestCase
         ]);
     }
 
-    /** @test Escenario 4: Producto inexistente → 422 */
-    public function test_agregar_producto_inexistente_rechazado(): void
+    /** @test CP-INT-009 Escenario 4: Producto inexistente */
+    public function test_CP_INT_009_agregar_producto_inexistente_rechazado(): void
     {
         $user = User::factory()->create();
 
@@ -94,8 +105,8 @@ class CartControllerIntegrationTest extends TestCase
             ->assertJsonValidationErrors(['product_id']);
     }
 
-    /** @test Escenario 5: Cantidad < 1 → 422 */
-    public function test_agregar_cantidad_invalida_rechazado(): void
+    /** @test CP-INT-009 Escenario 5: Cantidad inválida (cero - valor límite inferior) */
+    public function test_CP_INT_009_agregar_cantidad_invalida_cero_rechazado(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create();
@@ -109,8 +120,12 @@ class CartControllerIntegrationTest extends TestCase
             ->assertJsonValidationErrors(['quantity']);
     }
 
-    /** @test Escenario 6: Obtener resumen del carrito */
-    public function test_obtener_resumen_carrito(): void
+    // ================================================================
+    // CP-INT-010: Obtener resumen, conteo y estado del carrito
+    // ================================================================
+
+    /** @test CP-INT-010 Escenario 1: Obtener resumen con múltiples artículos */
+    public function test_CP_INT_010_obtener_resumen_con_multiples_articulos(): void
     {
         $user = User::factory()->create();
         $p1 = Product::factory()->create(['nombre' => 'Detergente', 'precio' => 15.00, 'precio_oferta' => null, 'stock' => 10]);
@@ -123,8 +138,8 @@ class CartControllerIntegrationTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.total', 38.5) // JSON returns number
-            ->assertJsonPath('data.count', 3) // sum of quantities: 2+1
+            ->assertJsonPath('data.total', 38.5)
+            ->assertJsonPath('data.count', 3)
             ->assertJsonCount(2, 'data.items')
             ->assertJsonPath('data.items.0.product_name', 'Detergente')
             ->assertJsonPath('data.items.0.quantity', 2)
@@ -134,8 +149,8 @@ class CartControllerIntegrationTest extends TestCase
             ->assertJsonPath('data.items.1.subtotal', 8.5);
     }
 
-    /** @test Escenario 7: Carrito vacío → total 0, count 0 */
-    public function test_carrito_vacio_retorna_ceros(): void
+    /** @test CP-INT-010 Escenario 2: Carrito vacío */
+    public function test_CP_INT_010_carrito_vacio_retorna_ceros(): void
     {
         $user = User::factory()->create();
 
@@ -147,8 +162,8 @@ class CartControllerIntegrationTest extends TestCase
             ->assertJsonCount(0, 'data.items');
     }
 
-    /** @test Escenario 8: Obtener conteo del carrito */
-    public function test_obtener_conteo_carrito(): void
+    /** @test CP-INT-010 Escenario 3: Obtener conteo de artículos */
+    public function test_CP_INT_010_obtener_conteo_carrito(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10]);
@@ -159,11 +174,15 @@ class CartControllerIntegrationTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonPath('count', 3); // sum of quantities
+            ->assertJsonPath('count', 3);
     }
 
-    /** @test Escenario 9: Actualizar cantidad de un item */
-    public function test_actualizar_cantidad_item(): void
+    // ================================================================
+    // CP-INT-011: Modificar cantidad de un producto en el carrito
+    // ================================================================
+
+    /** @test CP-INT-011 Escenario 1: Actualizar cantidad a valor válido */
+    public function test_CP_INT_011_actualizar_cantidad_valor_valido(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10, 'precio' => 15.00, 'precio_oferta' => null]);
@@ -186,8 +205,8 @@ class CartControllerIntegrationTest extends TestCase
         ]);
     }
 
-    /** @test Escenario 10: Actualizar cantidad < 1 → 422 */
-    public function test_actualizar_cantidad_minima_uno(): void
+    /** @test CP-INT-011 Escenario 2: Actualizar cantidad a cero (valor límite inferior inválido) */
+    public function test_CP_INT_011_actualizar_cantidad_cero_rechazado(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10]);
@@ -202,8 +221,8 @@ class CartControllerIntegrationTest extends TestCase
             ->assertJsonValidationErrors(['quantity']);
     }
 
-    /** @test Escenario 11: Incrementar cantidad en 1 */
-    public function test_incrementar_cantidad(): void
+    /** @test CP-INT-011 Escenario 3: Incrementar cantidad en 1 */
+    public function test_CP_INT_011_incrementar_cantidad(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10, 'precio' => 15.00, 'precio_oferta' => null]);
@@ -224,8 +243,8 @@ class CartControllerIntegrationTest extends TestCase
         ]);
     }
 
-    /** @test Escenario 12: Decrementar cantidad en 1 */
-    public function test_decrementar_cantidad(): void
+    /** @test CP-INT-011 Escenario 4: Decrementar cantidad en 1 */
+    public function test_CP_INT_011_decrementar_cantidad(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10, 'precio' => 15.00, 'precio_oferta' => null]);
@@ -240,8 +259,8 @@ class CartControllerIntegrationTest extends TestCase
             ->assertJsonPath('subtotal', 30);
     }
 
-    /** @test Escenario 13: Decrementar a 0 elimina el item */
-    public function test_decrementar_a_cero_elimina_item(): void
+    /** @test CP-INT-011 Escenario 5: Decrementar a cero elimina el artículo */
+    public function test_CP_INT_011_decrementar_a_cero_elimina_item(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10, 'precio' => 15.00, 'precio_oferta' => null]);
@@ -262,8 +281,12 @@ class CartControllerIntegrationTest extends TestCase
         ]);
     }
 
-    /** @test Escenario 14: Eliminar item del carrito */
-    public function test_eliminar_item_carrito(): void
+    // ================================================================
+    // CP-INT-012: Eliminar un producto específico del carrito
+    // ================================================================
+
+    /** @test CP-INT-012 Escenario 1: Eliminar artículo existente */
+    public function test_CP_INT_012_eliminar_articulo_existente(): void
     {
         $user = User::factory()->create();
         $product = Product::factory()->create(['stock' => 10]);
@@ -283,8 +306,12 @@ class CartControllerIntegrationTest extends TestCase
         ]);
     }
 
-    /** @test Escenario 15: Vaciar carrito */
-    public function test_vaciar_carrito(): void
+    // ================================================================
+    // CP-INT-013: Vaciar completamente el carrito del usuario
+    // ================================================================
+
+    /** @test CP-INT-013 Escenario 1: Vaciar carrito con múltiples artículos */
+    public function test_CP_INT_013_vaciar_carrito_con_multiples_articulos(): void
     {
         $user = User::factory()->create();
         $p1 = Product::factory()->create(['stock' => 10]);
@@ -304,8 +331,12 @@ class CartControllerIntegrationTest extends TestCase
         $this->assertDatabaseCount('cart_items', 0);
     }
 
-    /** @test Escenario 16: Operaciones requieren autenticación → 401 */
-    public function test_operaciones_carrito_requieren_autenticacion(): void
+    // ================================================================
+    // CP-INT-014: Verificar que todos los endpoints de carrito requieren autenticación
+    // ================================================================
+
+    /** @test CP-INT-014 Escenario 1: Acceso sin autenticar a cualquier función del carrito */
+    public function test_CP_INT_014_operaciones_carrito_requieren_autenticacion(): void
     {
         $product = Product::factory()->create();
 

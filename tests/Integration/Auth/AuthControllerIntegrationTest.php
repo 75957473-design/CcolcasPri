@@ -10,13 +10,22 @@ use Tests\TestCase;
 /**
  * HU-002: Autenticación Compradores
  * Pruebas de integración HTTP: Ruta → Controller → AuthService → Model → BD → JSON
+ *
+ * CP-INT-005: Registro de nuevos compradores con validaciones de seguridad y campos requeridos
+ * CP-INT-006: Inicio de sesión de usuarios registrados
+ * CP-INT-007: Cierre de sesión de usuario autenticado
+ * CP-INT-008: Consultar datos del usuario autenticado
  */
 class AuthControllerIntegrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test Escenario 1: Registro exitoso → 201 + usuario en BD + password hasheado */
-    public function test_registro_usuario_exitoso(): void
+    // ================================================================
+    // CP-INT-005: Registro de nuevos compradores
+    // ================================================================
+
+    /** @test CP-INT-005 Escenario 1: Registro exitoso con todos los campos */
+    public function test_CP_INT_005_registro_exitoso_con_todos_los_campos(): void
     {
         $payload = [
             'name' => 'Carlos Pérez',
@@ -50,8 +59,8 @@ class AuthControllerIntegrationTest extends TestCase
         $this->assertTrue(Hash::check('Password123!', $user->password));
     }
 
-    /** @test Escenario 2: Registro sin campos opcionales (phone, address null) */
-    public function test_registro_usuario_sin_campos_opcionales(): void
+    /** @test CP-INT-005 Escenario 2: Registro sin campos opcionales (teléfono y dirección) */
+    public function test_CP_INT_005_registro_sin_campos_opcionales(): void
     {
         $payload = [
             'name' => 'Ana',
@@ -63,6 +72,7 @@ class AuthControllerIntegrationTest extends TestCase
         $response = $this->postJson('/api/auth/registro', $payload);
 
         $response->assertStatus(201)
+            ->assertJsonPath('success', true)
             ->assertJsonPath('data.phone', null)
             ->assertJsonPath('data.address', null);
 
@@ -73,8 +83,8 @@ class AuthControllerIntegrationTest extends TestCase
         ]);
     }
 
-    /** @test Escenario 3: Email duplicado → 422 + error validación + NO inserta duplicado */
-    public function test_registro_email_duplicado_rechazado(): void
+    /** @test CP-INT-005 Escenario 3: Email duplicado */
+    public function test_CP_INT_005_registro_email_duplicado_rechazado(): void
     {
         User::factory()->create(['email' => 'existente@test.com']);
 
@@ -95,8 +105,8 @@ class AuthControllerIntegrationTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
-    /** @test Escenario 4: Password < 8 caracteres → 422 */
-    public function test_registro_password_muy_corta_rechazado(): void
+    /** @test CP-INT-005 Escenario 4: Contraseña menor a 8 caracteres (valor límite inferior) */
+    public function test_CP_INT_005_registro_password_menor_8_caracteres(): void
     {
         $payload = [
             'name' => 'Test',
@@ -112,8 +122,8 @@ class AuthControllerIntegrationTest extends TestCase
             ->assertJsonValidationErrors(['password']);
     }
 
-    /** @test Escenario 5: Password sin confirmar → 422 */
-    public function test_registro_password_sin_confirmar_rechazado(): void
+    /** @test CP-INT-005 Escenario 5: Contraseña sin confirmación (campo requerido faltante) */
+    public function test_CP_INT_005_registro_password_sin_confirmacion(): void
     {
         $payload = [
             'name' => 'Test',
@@ -124,11 +134,16 @@ class AuthControllerIntegrationTest extends TestCase
         $response = $this->postJson('/api/auth/registro', $payload);
 
         $response->assertStatus(422)
+            ->assertJsonPath('success', false)
             ->assertJsonValidationErrors(['password']);
     }
 
-    /** @test Escenario 6: Login exitoso → 200 + datos usuario */
-    public function test_login_exitoso_retorna_datos_usuario(): void
+    // ================================================================
+    // CP-INT-006: Inicio de sesión de usuarios registrados
+    // ================================================================
+
+    /** @test CP-INT-006 Escenario 1: Login exitoso con credenciales válidas */
+    public function test_CP_INT_006_login_exitoso_credenciales_validas(): void
     {
         User::factory()->create([
             'email' => 'valido@test.com',
@@ -151,8 +166,8 @@ class AuthControllerIntegrationTest extends TestCase
             ->assertJsonStructure(['data' => ['id', 'name', 'email', 'phone', 'address', 'role', 'is_seller']]);
     }
 
-    /** @test Escenario 7: Login con remember → 200 */
-    public function test_login_con_remember(): void
+    /** @test CP-INT-006 Escenario 2: Login con opción de recordar sesión */
+    public function test_CP_INT_006_login_con_recordar_sesion(): void
     {
         User::factory()->create([
             'email' => 'valido@test.com',
@@ -169,8 +184,8 @@ class AuthControllerIntegrationTest extends TestCase
             ->assertJsonPath('success', true);
     }
 
-    /** @test Escenario 8: Login credenciales inválidas (password incorrecta) → 401 */
-    public function test_login_password_incorrecta(): void
+    /** @test CP-INT-006 Escenario 3: Contraseña incorrecta */
+    public function test_CP_INT_006_login_password_incorrecta(): void
     {
         User::factory()->create([
             'email' => 'valido@test.com',
@@ -187,8 +202,8 @@ class AuthControllerIntegrationTest extends TestCase
             ->assertJsonPath('message', 'Credenciales inválidas');
     }
 
-    /** @test Escenario 9: Login email inexistente → 401 */
-    public function test_login_email_inexistente(): void
+    /** @test CP-INT-006 Escenario 4: Email inexistente */
+    public function test_CP_INT_006_login_email_inexistente(): void
     {
         $response = $this->postJson('/api/auth/login', [
             'email' => 'noexiste@test.com',
@@ -200,8 +215,12 @@ class AuthControllerIntegrationTest extends TestCase
             ->assertJsonPath('message', 'Credenciales inválidas');
     }
 
-    /** @test Escenario 10: Logout → 200 */
-    public function test_logout(): void
+    // ================================================================
+    // CP-INT-007: Cierre de sesión de usuario autenticado
+    // ================================================================
+
+    /** @test CP-INT-007 Escenario 1: Logout exitoso */
+    public function test_CP_INT_007_logout_exitoso(): void
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -213,8 +232,12 @@ class AuthControllerIntegrationTest extends TestCase
             ->assertJsonPath('message', 'Sesión cerrada correctamente');
     }
 
-    /** @test Escenario 11: Obtener usuario autenticado (/me) */
-    public function test_me_retorna_usuario_autenticado(): void
+    // ================================================================
+    // CP-INT-008: Consultar datos del usuario autenticado
+    // ================================================================
+
+    /** @test CP-INT-008 Escenario 1: Usuario autenticado consulta su perfil */
+    public function test_CP_INT_008_perfil_usuario_autenticado(): void
     {
         $user = User::factory()->create([
             'name' => 'Test User',
@@ -233,8 +256,8 @@ class AuthControllerIntegrationTest extends TestCase
             ->assertJsonPath('data.address', 'Dirección test');
     }
 
-    /** @test Escenario 12: /me sin autenticar → 401 */
-    public function test_me_sin_autenticar_retorna_401(): void
+    /** @test CP-INT-008 Escenario 2: Usuario sin autenticar consulta el perfil */
+    public function test_CP_INT_008_perfil_sin_autenticar_rechazado(): void
     {
         $response = $this->getJson('/api/auth/me');
 
